@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "voice-keeper-bot"
+version = "0.1.0"
+description = ""
+authors = ["Iris Raine <iris.raine.darkest.star@gmail.com>"]
+readme = "README.md"
+packages = [
+  {include = "engine"}
+]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+nextcord = "^3.1.1"
+python-dotenv = "^1.2.1"
+pynacl = "^1.6.2"
+
+[tool.poetry.scripts]
+voice-keeper-bot = "engine.run:run_discord_bot"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
