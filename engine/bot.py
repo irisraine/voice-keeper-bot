@@ -46,58 +46,54 @@ async def on_voice_state_update(member, before, after):
 @client.slash_command(description="Подключить Хранителя к вашему текущему голосовому каналу")
 async def join(interaction: nextcord.Interaction):
     global last_channel_id
-    user_channel = interaction.user.voice.channel if interaction.user.voice else None
 
+    await interaction.response.defer()
+
+    user_channel = interaction.user.voice.channel if interaction.user.voice else None
     if user_channel is None:
-        await interaction.response.send_message(**messages.current_voice_channel_absence())
-        return
+        return await interaction.followup.send(**messages.current_voice_channel_absence())
 
     vc = interaction.guild.voice_client
     if vc is not None and vc.channel is not None:
-        return await interaction.response.send_message(**messages.already_connected(vc.channel.id))
+        return await interaction.followup.send(**messages.already_connected(vc.channel.id))
 
     try:
         await user_channel.connect()
 
     except nextcord.ClientException as e:
-        if not interaction.response.is_done():
-            await interaction.response.send_message(**messages.connection_error())
-            logging.error(f"При попытке подключения возникла ошибка: {e}")
+        logging.error(f"При попытке подключения возникла ошибка: {e}")
+        return await interaction.followup.send(**messages.connection_error())
 
     except IndexError:
-        logging.warning(f"Voice handshake warning при подключении, известный баг, считаем соединение успешным")
+        logging.warning("Voice handshake warning при подключении, известный баг, считаем соединение успешным")
 
     last_channel_id = user_channel.id
-    if not interaction.response.is_done():
-        await interaction.response.send_message(**messages.connection_success(user_channel.id))
+    await interaction.followup.send(**messages.connection_success(user_channel.id))
     logging.info(f'Подключился к голосовому каналу "{user_channel.name}"')
 
 
 @client.slash_command(description="Добавить Хранителя в голосовой канал по выбору")
-async def custom(
-    interaction: nextcord.Interaction,
-    channel: nextcord.VoiceChannel
-):
+async def custom(interaction: nextcord.Interaction, channel: nextcord.VoiceChannel):
     global last_channel_id
-    vc = interaction.guild.voice_client
 
+    await interaction.response.defer()
+
+    vc = interaction.guild.voice_client
     if vc is not None and vc.channel is not None:
-        return await interaction.response.send_message(**messages.already_connected(vc.channel.id))
+        return await interaction.followup.send(**messages.already_connected(vc.channel.id))
 
     try:
         await channel.connect()
 
     except nextcord.ClientException as e:
-        if not interaction.response.is_done():
-            await interaction.response.send_message(**messages.connection_error())
-            logging.error(f"При попытке подключения возникла ошибка: {e}")
+        logging.error(f"При попытке подключения возникла ошибка: {e}")
+        return await interaction.followup.send(**messages.connection_error())
 
     except IndexError:
-        logging.warning(f"Voice handshake warning при подключении, известный баг, считаем соединение успешным")
+        logging.warning("Voice handshake warning при подключении, известный баг, считаем соединение успешным")
 
     last_channel_id = channel.id
-    if not interaction.response.is_done():
-        await interaction.response.send_message(**messages.connection_success(channel.id))
+    await interaction.followup.send(**messages.connection_success(channel.id))
     logging.info(f'Подключился к голосовому каналу "{channel.name}"')
 
 
